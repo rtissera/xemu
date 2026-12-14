@@ -3,8 +3,7 @@
  *
  * Copyright (c) 2026 JBW89
  *
- * This work is licensed under the terms of the GNU GPL, version 2 or
- * later.  See the COPYING file in the top-level directory.
+ * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * CHD is the MAME Compressed Hunks of Data format. This driver exposes a CHD
  * as a read-only DVD/raw block image and applies xemu's Xbox DVD
@@ -69,11 +68,11 @@ typedef struct BDRVCHDState {
     chd_file *chd;
     const chd_header *header;
     uint8_t *hunk;              /* single decompressed hunk cache */
-    uint32_t current_hunk;      /* index cached in hunk; valid iff hunk_valid */
-    bool hunk_valid;            /* separate flag: every uint32 is a valid index */
+    uint32_t current_hunk;      /* hunk index held in hunk, if hunk_valid */
+    bool hunk_valid;            /* every uint32 is a valid hunk index */
     uint64_t logical_bytes;     /* full decompressed image size */
-    uint64_t data_offset;       /* offset added to guest reads (game partition) */
-    uint64_t visible_bytes;     /* size exposed to the guest = logical - offset */
+    uint64_t data_offset;       /* added to guest reads (game partition) */
+    uint64_t visible_bytes;     /* exposed to the guest: logical - offset */
 } BDRVCHDState;
 
 /*
@@ -240,9 +239,11 @@ static int chd_read_bytes(BDRVCHDState *s, uint64_t offset,
             return -EIO;
         }
 
-        /* Decompress the hunk unless it is already cached. hunk_valid must be
+        /*
+         * Decompress the hunk unless it is already cached. hunk_valid must be
          * checked separately: UINT32_MAX is a legal hunk index, so it cannot
-         * double as an "empty cache" sentinel in current_hunk. */
+         * double as an "empty cache" sentinel in current_hunk.
+         */
         if (!s->hunk_valid || s->current_hunk != hunk) {
             err = chd_read(s->chd, hunk, s->hunk);
             if (err != CHDERR_NONE) {
@@ -372,8 +373,10 @@ static bool chd_find_default_xbe_in_tree(BDRVCHDState *s,
         return false;
     }
 
-    /* Stop once we have visited as many entries as could exist; beyond that
-     * we must be revisiting nodes of a malformed (cyclic/converging) tree. */
+    /*
+     * Stop once we have visited as many entries as could exist; beyond that
+     * we must be revisiting nodes of a malformed (cyclic/converging) tree.
+     */
     if (*budget == 0) {
         return false;
     }
@@ -589,6 +592,8 @@ static int chd_bdrv_open(BlockDriverState *bs, QDict *options, int flags,
     if (ret < 0) {
         return ret;
     }
+
+    GRAPH_RDLOCK_GUARD_MAINLOOP();
 
     s->file.child = bs->file;
     s->file.pos = 0;

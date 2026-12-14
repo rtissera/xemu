@@ -1422,7 +1422,9 @@ if not get_option('zstd').auto() or have_block
 endif
 libchdr = not_found
 if not get_option('chd').auto() or have_block
-  libchdr = dependency('libchdr',
+  # 0.3.0 introduced the core_file_callbacks API used by block/chd.c; older
+  # distro packages (e.g. Ubuntu 24.04's 0.2) must not shadow the subproject.
+  libchdr = dependency('libchdr', version: '>=0.3.0',
                        required: get_option('chd'),
                        fallback: ['libchdr', 'libchdr_dep'],
                        default_options: ['default_library=static'])
