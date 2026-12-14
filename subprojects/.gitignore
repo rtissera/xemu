@@ -35,6 +35,7 @@ tomlplusplus
 xxHash-*
 imgui
 implot
+/libchdr
 genconfig
 curl-*
 nlohmann_json

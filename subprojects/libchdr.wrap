@@ -1,0 +1,8 @@
+[wrap-git]
+url = https://github.com/rtissera/libchdr.git
+revision = 72db197125ab29f1ef3bec4066884ec0e10851c8
+depth = 1
+patch_directory = libchdr
+
+[provide]
+libchdr = libchdr_dep
