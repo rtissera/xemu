@@ -63,6 +63,7 @@ subprojects=(
   implot
   nlohmann_json
   keycodemapdb
+  libchdr
   nv2a_vsh_cpu
   SPIRV-Reflect
   tomlplusplus
