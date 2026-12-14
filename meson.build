@@ -1420,6 +1420,15 @@ if not get_option('zstd').auto() or have_block
                     required: get_option('zstd'),
                     method: 'pkg-config')
 endif
+libchdr = not_found
+if not get_option('chd').auto() or have_block
+  # 0.3.0 introduced the core_file_callbacks API used by block/chd.c; older
+  # distro packages (e.g. Ubuntu 24.04's 0.2) must not shadow the subproject.
+  libchdr = dependency('libchdr', version: '>=0.3.0',
+                       required: get_option('chd'),
+                       fallback: ['libchdr', 'libchdr_dep'],
+                       default_options: ['default_library=static'])
+endif
 qpl = not_found
 if not get_option('qpl').auto() or have_system
   qpl = dependency('qpl', version: '>=1.5.0',
@@ -5200,6 +5209,7 @@ summary_info += {'snappy support':    snappy}
 summary_info += {'bzip2 support':     libbzip2}
 summary_info += {'lzfse support':     liblzfse}
 summary_info += {'zstd support':      zstd}
+summary_info += {'CHD support':       libchdr}
 summary_info += {'Query Processing Library support': qpl}
 summary_info += {'UADK Library support': uadk}
 summary_info += {'qatzip support':    qatzip}
